@@ -481,20 +481,25 @@ async function startWhatsApp(phoneNumberToPair?: string) {
       // Force clean standard format (without '+' or spaces)
       const cleanPhone = phoneNumberToPair.replace(/[^0-9]/g, "");
       if (cleanPhone) {
-        await delay(3000); // Wait for socket setup to stabilize
-        try {
-          const code = await sock.requestPairingCode(cleanPhone);
-          if (pairingCodePromise) {
-            pairingCodePromise.resolve(code);
-            pairingCodePromise = null;
-          }
-        } catch (e: any) {
-          console.error("Failed to fetch pairing code:", e);
-          if (pairingCodePromise) {
-            pairingCodePromise.reject(e);
-            pairingCodePromise = null;
+        let code = "";
+        let retryFetch = 0;
+        while (retryFetch < 3) {
+          await delay(4000); // Wait for socket setup to stabilize (slow servers need more time)
+          try {
+            code = await sock.requestPairingCode(cleanPhone);
+            break;
+          } catch (e: any) {
+            retryFetch++;
+            console.error("Retrying pairing code fetch... Attempt " + retryFetch, e);
           }
         }
+        
+        if (code && pairingCodePromise) {
+          pairingCodePromise.resolve(code);
+        } else if (pairingCodePromise) {
+          pairingCodePromise.reject(new Error("Failed to fetch pairing code after multiple attempts. The server connection may be too slow."));
+        }
+        pairingCodePromise = null;
       }
     }
 

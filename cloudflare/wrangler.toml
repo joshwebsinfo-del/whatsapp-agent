@@ -1,0 +1,12 @@
+# wrangler.toml - Cloudflare Pages & Workers deployment config
+name = "student-whatsapp-agent"
+compatibility_date = "2026-06-15"
+
+[pages_build]
+build_command = "npm run build"
+build_output_directory = "dist"
+
+# Route API proxy to the self-hosted Express companion server
+[[routes]]
+route = "/api/*"
+script = "worker.js"

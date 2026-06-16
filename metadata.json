@@ -1,0 +1,6 @@
+{
+  "name": "WhatsApp Student AI Agent",
+  "description": "An interactive tutor and study companion for students on WhatsApp, featuring phone number pairing, system prompt customizing, message logging, and Cloudflare deployment structures.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
